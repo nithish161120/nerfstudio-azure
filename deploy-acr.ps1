@@ -25,8 +25,8 @@ function Require-Command {
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $repoRoot
 
-if (-not (Test-Path ".\Dockerfile")) {
-    throw "Dockerfile not found in $repoRoot."
+if (-not (Test-Path ".\Dockerfile.dev")) {
+    throw "Dockerfile.dev not found in $repoRoot."
 }
 
 Require-Command "az"
@@ -39,7 +39,7 @@ if ($Mode -eq "RemoteAcrBuild") {
         "acr", "build",
         "--registry", $RegistryName,
         "--image", $imageRef,
-        "--file", "Dockerfile",
+        "--file", "Dockerfile.dev",
         "--timeout", "7200"
     )
 
@@ -64,7 +64,7 @@ $loginServer = az acr show --name $RegistryName --query loginServer -o tsv
 $fullImageRef = "$loginServer/$imageRef"
 
 Write-Host "Building local Docker image: $fullImageRef"
-docker build --file Dockerfile --tag $fullImageRef .
+docker build --file Dockerfile.dev --tag $fullImageRef .
 
 Write-Host "Pushing image: $fullImageRef"
 docker push $fullImageRef
